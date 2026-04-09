@@ -1,13 +1,8 @@
-const express = require('express');
-const router = express.Router();
-
+const router = require('express').Router();
 const projectController = require('../controllers/project.controller');
+const { authMiddleware } = require('../middleware/authMiddleware');
 
+router.post('/', authMiddleware, projectController.createProject);
+router.get('/', authMiddleware, projectController.getProjects);
 
-router.post('/', projectController.createProject);
-router.get('/', projectController.getProjects);
-router.get('/:id', projectController.getProjectById);
-router.put('/:id', projectController.updateProject);
-router.delete('/:id', projectController.deleteProject);
-
-module.exports = router;    
+module.exports = router;

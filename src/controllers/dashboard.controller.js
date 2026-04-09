@@ -1,17 +1,55 @@
-const Issue = require('../models/Issue');
+const dashboardService = require('../services/dashboardService');
 
-exports.getStats = async (req, res) => {
+// ================= GLOBAL DASHBOARD =================
+exports.getGlobalDashboard = async (req, res) => {
   try {
-    const total = await Issue.countDocuments();
-    const bugs = await Issue.countDocuments({ type: 'Bug' });
-    const done = await Issue.countDocuments({ status: 'Done' });
+    const data = await dashboardService.getGlobalDashboard(req.user.userId);
 
     res.json({
-      total,
-      bugs,
-      done
+      success: true,
+      data
     });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({
+      success: false,
+      message: err.message
+    });
+  }
+};
+
+// ================= PROJECT DASHBOARD =================
+exports.getProjectDashboard = async (req, res) => {
+  try {
+    const data = await dashboardService.getProjectDashboard(
+      req.params.projectId,
+      req.user.userId
+    );
+
+    res.json({
+      success: true,
+      data
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message
+    });
+  }
+};
+
+// ================= MY WORK =================
+exports.getMyWorkDashboard = async (req, res) => {
+  try {
+    const data = await dashboardService.getMyWorkDashboard(req.user.userId);
+
+    res.json({
+      success: true,
+      data
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message
+    });
   }
 };

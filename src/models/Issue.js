@@ -1,15 +1,20 @@
 const mongoose = require('mongoose');
 
+const activitySchema = new mongoose.Schema({
+  action: String,
+  details: Object,
+  changedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  },
+  timestamp: {
+    type: Date,
+    default: Date.now
+  }
+});
+
 const issueSchema = new mongoose.Schema(
   {
-    key: String,
-
-    project: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Project',
-      required: true
-    },
-
     title: {
       type: String,
       required: true
@@ -17,15 +22,17 @@ const issueSchema = new mongoose.Schema(
 
     description: String,
 
+    key: String, // LP-1
+
     type: {
       type: String,
-      enum: ['Bug', 'Task', 'Feature'],
-      required: true
+      enum: ['Task', 'Bug', 'Story'],
+      default: 'Task'
     },
 
     status: {
       type: String,
-      enum: ['TODO', 'IN_PROGRESS', 'DONE'],
+      enum: ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'],
       default: 'TODO'
     },
 
@@ -35,19 +42,64 @@ const issueSchema = new mongoose.Schema(
       default: 'Medium'
     },
 
-    reporter: String,
-    assignee: String,
-
     severity: {
       type: String,
       enum: ['Low', 'Medium', 'High', 'Critical']
     },
 
-    aiMetadata: {
-      isBugDetected: Boolean,
-      confidence: Number,
-      analyzedAt: Date
-    }
+    assignee: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+
+    reporter: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+
+    project: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Project',
+      required: true
+    },
+
+    dueDate: Date,
+
+    estimatedHours: Number,
+    actualHours: Number,
+
+    labels: [String],
+
+    watchers: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+      }
+    ],
+
+    comments: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Comment'
+      }
+    ],
+
+    attachments: [
+      {
+        fileName: String,
+        url: String,
+        uploadedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'User'
+        },
+        uploadedAt: {
+          type: Date,
+          default: Date.now
+        }
+      }
+    ],
+
+    activityLog: [activitySchema]
   },
   { timestamps: true }
 );

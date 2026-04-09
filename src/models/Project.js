@@ -6,23 +6,66 @@ const projectSchema = new mongoose.Schema(
       type: String,
       required: true
     },
+
     key: {
       type: String,
       required: true,
-      unique: true
+      uppercase: true
     },
+
     description: String,
 
+    template: {
+      type: String,
+      default: 'Kanban'
+    },
+
+    projectType: {
+      type: String,
+      enum: ['team-managed', 'company-managed'],
+      default: 'team-managed'
+    },
+
+    access: {
+      type: String,
+      enum: ['private', 'limited', 'public'],
+      default: 'limited'
+    },
+
     lead: {
-      type: String, // keep simple (userId)
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+
+    team: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Team',
       required: true
     },
 
     members: [
       {
-        type: String
+        user: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'User'
+        },
+        role: {
+          type: String,
+          enum: ['admin', 'member'],
+          default: 'member'
+        }
       }
-    ]
+    ],
+
+    issueCount: {
+      type: Number,
+      default: 0
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true
+    }
   },
   { timestamps: true }
 );
